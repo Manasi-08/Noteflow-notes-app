@@ -16,12 +16,12 @@ import { useNotes } from '../../context/NotesContext';
 import { formatFullDate } from '../../utils/dateUtils';
 
 export default function NoteEditorModal() {
-  const { 
-    editingNote, 
-    setEditingNote, 
-    createNote, 
-    updateNote, 
-    categories 
+  const {
+    editingNote,
+    setEditingNote,
+    createNote,
+    updateNote,
+    categories
   } = useNotes();
 
   const [title, setTitle] = useState('');
@@ -141,14 +141,14 @@ export default function NoteEditorModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={() => setEditingNote(null)}
       />
 
       {/* Editor Modal Window */}
       <div className="relative w-full max-w-3xl bg-white dark:bg-[#111827] rounded-2xl shadow-2xl border border-slate-200 dark:border-gray-800 flex flex-col max-h-[90vh] overflow-hidden z-10">
-        
+
         {/* Top Header Bar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900/50">
           <div className="flex items-center gap-3">

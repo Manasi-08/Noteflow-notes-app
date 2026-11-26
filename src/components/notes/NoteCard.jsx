@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Pin, 
-  Star, 
-  MoreVertical, 
-  Edit3, 
-  Trash2, 
-  Download, 
-  Clock, 
+import {
+  Pin,
+  Star,
+  MoreVertical,
+  Edit3,
+  Trash2,
+  Download,
+  Clock,
   Eye
 } from 'lucide-react';
 import { useNotes } from '../../context/NotesContext';
@@ -14,13 +14,13 @@ import { formatRelativeTime } from '../../utils/dateUtils';
 import { exportNoteAsTxt } from '../../utils/exportUtils';
 
 export default function NoteCard({ note, isListView = false }) {
-  const { 
-    setViewingNote, 
-    setEditingNote, 
-    setDeleteModal, 
-    togglePin, 
+  const {
+    setViewingNote,
+    setEditingNote,
+    setDeleteModal,
+    togglePin,
     toggleFavorite,
-    categories 
+    categories
   } = useNotes();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,7 +42,7 @@ export default function NoteCard({ note, isListView = false }) {
   if (isListView) {
     return (
       <div className="group flex items-center justify-between p-4 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 shadow-sm transition-all duration-150">
-        <div 
+        <div
           onClick={() => setViewingNote(note)}
           className="flex-1 min-w-0 pr-4 cursor-pointer flex items-center gap-3 sm:gap-4"
         >
@@ -136,7 +136,7 @@ export default function NoteCard({ note, isListView = false }) {
   // Grid View Card
   return (
     <div className="group relative flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-gray-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-md transition-all duration-200">
-      
+
       {/* Top Bar: Category badge & Actions */}
       <div>
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -225,7 +225,7 @@ export default function NoteCard({ note, isListView = false }) {
         </div>
 
         {/* Note Title & Content Preview */}
-        <div 
+        <div
           onClick={() => setViewingNote(note)}
           className="cursor-pointer space-y-2"
         >

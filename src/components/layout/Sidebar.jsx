@@ -1,13 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Pin, 
-  Star, 
-  FolderTree, 
-  Settings, 
-  Plus, 
+import {
+  LayoutDashboard,
+  FileText,
+  Pin,
+  Star,
+  FolderTree,
+  Settings,
+  Plus,
   StickyNote,
   GraduationCap
 } from 'lucide-react';

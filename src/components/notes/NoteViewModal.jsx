@@ -1,13 +1,13 @@
 import React from 'react';
-import { 
-  X, 
-  Edit3, 
-  Trash2, 
-  Pin, 
-  Star, 
-  Download, 
-  Calendar, 
-  Clock, 
+import {
+  X,
+  Edit3,
+  Trash2,
+  Pin,
+  Star,
+  Download,
+  Calendar,
+  Clock,
   Copy,
   Printer
 } from 'lucide-react';
@@ -55,14 +55,14 @@ export default function NoteViewModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity no-print"
         onClick={() => setViewingNote(null)}
       />
 
       {/* Modal Card */}
       <div className="relative w-full max-w-3xl bg-white dark:bg-[#111827] rounded-2xl shadow-2xl border border-slate-200 dark:border-gray-800 flex flex-col max-h-[90vh] overflow-hidden printable-content z-10">
-        
+
         {/* Header Toolbar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900/50 no-print">
           <div className="flex items-center gap-2">

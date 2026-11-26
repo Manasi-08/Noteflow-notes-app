@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { 
-  Settings as SettingsIcon, 
-  Moon, 
-  Sun, 
-  Download, 
-  FileText, 
-  RotateCcw, 
-  Trash2, 
-  Command, 
-  Check, 
+import {
+  Settings as SettingsIcon,
+  Moon,
+  Sun,
+  Download,
+  FileText,
+  RotateCcw,
+  Trash2,
+  Command,
+  Check,
   HardDrive
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
