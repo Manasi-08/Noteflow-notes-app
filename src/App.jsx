@@ -11,7 +11,6 @@ import PinnedNotes from './pages/PinnedNotes';
 import Favorites from './pages/Favorites';
 import Categories from './pages/Categories';
 import Settings from './pages/Settings';
-import InterviewGuide from './pages/InterviewGuide';
 
 export default function App() {
   return (
@@ -27,7 +26,6 @@ export default function App() {
                 <Route path="favorites" element={<Favorites />} />
                 <Route path="categories" element={<Categories />} />
                 <Route path="settings" element={<Settings />} />
-                <Route path="interview-guide" element={<InterviewGuide />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
