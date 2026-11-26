@@ -8,13 +8,15 @@ import {
   Download, 
   Calendar, 
   Clock, 
-  Tag as TagIcon,
-  Copy
+  Copy,
+  Printer,
+  Share2
 } from 'lucide-react';
 import { useNotes } from '../../context/NotesContext';
 import { exportNoteAsTxt } from '../../utils/exportUtils';
 import { formatFullDate, formatRelativeTime } from '../../utils/dateUtils';
 import { useToast } from '../../context/ToastContext';
+import { NOTE_COLOR_THEMES } from '../../utils/colorThemes';
 
 export default function NoteViewModal() {
   const { 
@@ -29,9 +31,15 @@ export default function NoteViewModal() {
 
   if (!viewingNote) return null;
 
+  const currentTheme = NOTE_COLOR_THEMES[viewingNote.color] || NOTE_COLOR_THEMES.default;
+
   const handleCopyContent = () => {
     navigator.clipboard.writeText(`${viewingNote.title}\n\n${viewingNote.content}`);
     toast.success('Note content copied to clipboard!');
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const handleEdit = () => {
@@ -63,7 +71,7 @@ export default function NoteViewModal() {
       // Blockquotes
       if (line.startsWith('> ')) {
         return (
-          <blockquote key={idx} className="border-l-4 border-indigo-500 pl-4 py-1.5 my-2 italic text-gray-600 dark:text-gray-300 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-r">
+          <blockquote key={idx} className="border-l-4 border-indigo-500 pl-4 py-1.5 my-2 italic text-gray-700 dark:text-gray-300 bg-black/5 dark:bg-white/5 rounded-r">
             {line.replace('> ', '')}
           </blockquote>
         );
@@ -99,15 +107,15 @@ export default function NoteViewModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity no-print"
         onClick={() => setViewingNote(null)}
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-3xl bg-white dark:bg-[#111827] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 flex flex-col max-h-[90vh] overflow-hidden animate-scale-up z-10">
+      <div className={`relative w-full max-w-3xl ${currentTheme.bg} rounded-2xl shadow-2xl border ${currentTheme.border} flex flex-col max-h-[90vh] overflow-hidden animate-scale-up z-10 printable-content transition-colors duration-200`}>
         
         {/* Header toolbar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800/80 bg-gray-50/50 dark:bg-gray-900/40">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/20 no-print">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
               {viewingNote.category}
@@ -125,9 +133,18 @@ export default function NoteViewModal() {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Print / Save to PDF */}
+            <button
+              onClick={handlePrint}
+              className="p-2 rounded-xl text-gray-500 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              title="Print or Save as PDF"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+
             <button
               onClick={() => togglePin(viewingNote.id)}
-              className={`p-2 rounded-xl transition-colors ${viewingNote.isPinned ? 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
+              className={`p-2 rounded-xl transition-colors ${viewingNote.isPinned ? 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5'}`}
               title={viewingNote.isPinned ? 'Unpin note' : 'Pin note'}
             >
               <Pin className={`w-4 h-4 ${viewingNote.isPinned ? 'fill-current' : ''}`} />
@@ -135,7 +152,7 @@ export default function NoteViewModal() {
 
             <button
               onClick={() => toggleFavorite(viewingNote.id)}
-              className={`p-2 rounded-xl transition-colors ${viewingNote.isFavorite ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
+              className={`p-2 rounded-xl transition-colors ${viewingNote.isFavorite ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/40' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5'}`}
               title={viewingNote.isFavorite ? 'Remove favorite' : 'Add to favorites'}
             >
               <Star className={`w-4 h-4 ${viewingNote.isFavorite ? 'fill-current' : ''}`} />
@@ -143,7 +160,7 @@ export default function NoteViewModal() {
 
             <button
               onClick={handleCopyContent}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               title="Copy to clipboard"
             >
               <Copy className="w-4 h-4" />
@@ -151,7 +168,7 @@ export default function NoteViewModal() {
 
             <button
               onClick={() => exportNoteAsTxt(viewingNote)}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               title="Download as TXT"
             >
               <Download className="w-4 h-4" />
@@ -159,7 +176,7 @@ export default function NoteViewModal() {
 
             <button
               onClick={handleEdit}
-              className="p-2 rounded-xl text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+              className="p-2 rounded-xl text-indigo-600 dark:text-indigo-400 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               title="Edit Note"
             >
               <Edit3 className="w-4 h-4" />
@@ -173,11 +190,11 @@ export default function NoteViewModal() {
               <Trash2 className="w-4 h-4" />
             </button>
 
-            <div className="w-px h-5 bg-gray-200 dark:bg-gray-800 mx-1" />
+            <div className="w-px h-5 bg-black/10 dark:bg-white/10 mx-1" />
 
             <button
               onClick={() => setViewingNote(null)}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -196,7 +213,7 @@ export default function NoteViewModal() {
               {viewingNote.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                  className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-gray-700 dark:text-gray-300"
                 >
                   #{tag}
                 </span>
@@ -211,7 +228,7 @@ export default function NoteViewModal() {
         </div>
 
         {/* Footer Meta */}
-        <div className="px-6 py-3 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between text-xs text-gray-400">
+        <div className="px-6 py-3 bg-black/5 dark:bg-black/20 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between text-xs text-gray-400 no-print">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5" />
@@ -223,12 +240,20 @@ export default function NoteViewModal() {
             </span>
           </div>
 
-          <button
-            onClick={handleEdit}
-            className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
-          >
-            Edit Note
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handlePrint}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 dark:text-gray-300 bg-black/5 dark:bg-white/10 hover:bg-black/10 transition-colors flex items-center gap-1"
+            >
+              <Printer className="w-3.5 h-3.5" /> Save PDF
+            </button>
+            <button
+              onClick={handleEdit}
+              className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors"
+            >
+              Edit Note
+            </button>
+          </div>
         </div>
 
       </div>

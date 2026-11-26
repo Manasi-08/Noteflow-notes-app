@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Settings as SettingsIcon, 
   Moon, 
@@ -10,8 +11,9 @@ import {
   Command, 
   Check, 
   ShieldCheck,
-  Cpu,
-  HardDrive
+  HardDrive,
+  GraduationCap,
+  ArrowRight
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useNotes } from '../context/NotesContext';
@@ -36,6 +38,29 @@ export default function Settings() {
         <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
           Customize your workspace experience, manage backups, and review shortcuts.
         </p>
+      </div>
+
+      {/* Featured Banner: Interview Explanation Guide */}
+      <div className="p-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 text-white shadow-xl shadow-indigo-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white">
+              Candidate Cheatsheet
+            </span>
+          </div>
+          <h3 className="text-lg font-bold">Interview Explanation Master Guide & PDF</h3>
+          <p className="text-xs text-indigo-100 max-w-xl">
+            Want to explain this project to an interviewer like a Senior Engineer? Access our comprehensive script, architectural defense, and top 10 interview questions with one-click PDF printing.
+          </p>
+        </div>
+        <Link
+          to="/interview-guide"
+          className="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-white text-indigo-600 hover:bg-indigo-50 shadow-md transition-all shrink-0 flex items-center gap-1.5"
+        >
+          <GraduationCap className="w-4 h-4" />
+          <span>Open Guide</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
 
       {/* Section 1: Appearance */}
@@ -81,12 +106,12 @@ export default function Settings() {
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white text-amber-500 flex items-center justify-center border border-gray-200 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-slate-100 text-amber-500 flex items-center justify-center border border-gray-200 shadow-sm">
                 <Sun className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-sm font-bold text-gray-900 dark:text-white">Light Dashboard</h4>
-                <p className="text-xs text-gray-400">Clean, high-contrast daylight view</p>
+                <p className="text-xs text-gray-400">Clean, warm-slate daylight view</p>
               </div>
             </div>
             {theme === 'light' && <Check className="w-5 h-5 text-indigo-500" />}

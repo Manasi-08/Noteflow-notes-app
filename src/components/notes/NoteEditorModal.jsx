@@ -5,7 +5,6 @@ import {
   Pin, 
   Star, 
   Tag as TagIcon, 
-  Check, 
   Bold, 
   Italic, 
   List, 
@@ -15,12 +14,16 @@ import {
   Quote, 
   CheckSquare,
   Clock,
-  Sparkles,
-  Download
+  Download,
+  Mic,
+  MicOff,
+  Palette
 } from 'lucide-react';
 import { useNotes } from '../../context/NotesContext';
 import { exportNoteAsTxt } from '../../utils/exportUtils';
 import { formatFullDate } from '../../utils/dateUtils';
+import { NOTE_COLOR_THEMES } from '../../utils/colorThemes';
+import { useToast } from '../../context/ToastContext';
 
 export default function NoteEditorModal() {
   const { 
@@ -30,6 +33,7 @@ export default function NoteEditorModal() {
     updateNote, 
     categories 
   } = useNotes();
+  const toast = useToast();
 
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -39,10 +43,12 @@ export default function NoteEditorModal() {
   const [isPinned, setIsPinned] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [color, setColor] = useState('default');
-  const [saveStatus, setSaveStatus] = useState('Saved'); // 'Saved' | 'Saving...'
+  const [saveStatus, setSaveStatus] = useState('Saved');
+  const [isListening, setIsListening] = useState(false);
 
   const textareaRef = useRef(null);
   const autoSaveTimerRef = useRef(null);
+  const speechRecognitionRef = useRef(null);
 
   // Initialize data when editingNote changes
   useEffect(() => {
@@ -57,6 +63,55 @@ export default function NoteEditorModal() {
       setSaveStatus('Saved');
     }
   }, [editingNote]);
+
+  // Speech to Text feature
+  useEffect(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[event.results.length - 1][0].transcript;
+        setContent((prev) => (prev ? prev + ' ' + transcript : transcript));
+        toast.info(`Transcribed: "${transcript.trim()}"`);
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error', event.error);
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      speechRecognitionRef.current = recognition;
+    }
+  }, [toast]);
+
+  const toggleSpeechRecognition = () => {
+    if (!speechRecognitionRef.current) {
+      toast.warning('Speech recognition is not supported in this browser. Try Google Chrome or Edge.');
+      return;
+    }
+
+    if (isListening) {
+      speechRecognitionRef.current.stop();
+      setIsListening(false);
+      toast.info('Voice dictation stopped.');
+    } else {
+      try {
+        speechRecognitionRef.current.start();
+        setIsListening(true);
+        toast.success('Listening... Speak into your microphone!');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
 
   // Handle Auto-Save for existing notes
   useEffect(() => {
@@ -147,7 +202,7 @@ export default function NoteEditorModal() {
     setEditingNote(null);
   };
 
-  // Metrics
+  const currentTheme = NOTE_COLOR_THEMES[color] || NOTE_COLOR_THEMES.default;
   const charCount = content.length;
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
 
@@ -160,10 +215,10 @@ export default function NoteEditorModal() {
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-4xl bg-white dark:bg-[#111827] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 flex flex-col max-h-[92vh] overflow-hidden animate-scale-up z-10">
+      <div className={`relative w-full max-w-4xl ${currentTheme.bg} rounded-2xl shadow-2xl border ${currentTheme.border} flex flex-col max-h-[92vh] overflow-hidden animate-scale-up z-10 transition-colors duration-200`}>
         
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200 dark:border-gray-800/80 bg-gray-50/50 dark:bg-gray-900/40">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-black/10 dark:border-white/10 bg-black/5 dark:bg-black/20">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20">
               {editingNote.isNew ? '✨ Create Note' : '✏️ Edit Note'}
@@ -175,13 +230,28 @@ export default function NoteEditorModal() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Voice Dictation (Speech to text) */}
+            <button
+              type="button"
+              onClick={toggleSpeechRecognition}
+              className={`p-2 rounded-xl transition-all flex items-center gap-1.5 text-xs font-semibold ${
+                isListening 
+                  ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30' 
+                  : 'text-gray-500 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10'
+              }`}
+              title={isListening ? 'Stop voice recording' : 'Speak to write note (Speech-to-Text)'}
+            >
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-indigo-500" />}
+              <span className="hidden sm:inline">{isListening ? 'Recording...' : 'Dictate'}</span>
+            </button>
+
             {/* Pin Toggle */}
             <button
               onClick={() => setIsPinned(!isPinned)}
               className={`p-2 rounded-xl transition-all ${
                 isPinned 
                   ? 'bg-indigo-100 text-indigo-600 dark:bg-indigo-600/20 dark:text-indigo-400' 
-                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
               title={isPinned ? 'Unpin note' : 'Pin to top'}
             >
@@ -194,7 +264,7 @@ export default function NoteEditorModal() {
               className={`p-2 rounded-xl transition-all ${
                 isFavorite 
                   ? 'bg-amber-100 text-amber-500 dark:bg-amber-500/20 dark:text-amber-400' 
-                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
               title={isFavorite ? 'Remove favorite' : 'Add to favorites'}
             >
@@ -205,7 +275,7 @@ export default function NoteEditorModal() {
             {!editingNote.isNew && (
               <button
                 onClick={() => exportNoteAsTxt({ title, content, category, tags, isPinned, isFavorite, createdAt: editingNote.createdAt, updatedAt: editingNote.updatedAt })}
-                className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
                 title="Export as TXT"
               >
                 <Download className="w-4 h-4" />
@@ -214,7 +284,7 @@ export default function NoteEditorModal() {
 
             <button
               onClick={() => setEditingNote(null)}
-              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
               title="Close editor"
             >
               <X className="w-5 h-5" />
@@ -236,7 +306,7 @@ export default function NoteEditorModal() {
             />
           </div>
 
-          {/* Metadata Controls Bar: Category & Tags */}
+          {/* Metadata Controls Bar: Category, Color Picker, & Tags */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {/* Category Dropdown */}
             <div className="flex items-center gap-2">
@@ -244,7 +314,7 @@ export default function NoteEditorModal() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="text-xs font-medium py-1.5 px-3 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="text-xs font-medium py-1.5 px-3 rounded-lg bg-white/80 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border border-black/10 dark:border-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               >
                 {categories.map((cat) => (
                   <option key={cat.id || cat.name} value={cat.name}>
@@ -254,8 +324,22 @@ export default function NoteEditorModal() {
               </select>
             </div>
 
+            {/* Note Color Tint Selector */}
+            <div className="flex items-center gap-1.5 bg-white/60 dark:bg-gray-900/40 px-2.5 py-1 rounded-xl border border-black/10 dark:border-white/10">
+              <Palette className="w-3.5 h-3.5 text-gray-400 mr-1" />
+              {Object.keys(NOTE_COLOR_THEMES).map((cKey) => (
+                <button
+                  key={cKey}
+                  type="button"
+                  onClick={() => setColor(cKey)}
+                  className={`w-4 h-4 rounded-full border border-black/20 ${NOTE_COLOR_THEMES[cKey].dot} hover:scale-125 transition-transform ${color === cKey ? 'ring-2 ring-indigo-500 scale-110' : ''}`}
+                  title={NOTE_COLOR_THEMES[cKey].name}
+                />
+              ))}
+            </div>
+
             {/* Tag Input and Badges */}
-            <div className="flex-1 min-w-[200px] flex items-center flex-wrap gap-1.5 bg-gray-50 dark:bg-gray-900/50 p-1.5 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div className="flex-1 min-w-[200px] flex items-center flex-wrap gap-1.5 bg-white/60 dark:bg-gray-900/50 p-1.5 rounded-xl border border-black/10 dark:border-gray-800">
               <TagIcon className="w-3.5 h-3.5 text-gray-400 ml-1.5 shrink-0" />
               {tags.map((tag) => (
                 <span
@@ -284,11 +368,11 @@ export default function NoteEditorModal() {
           </div>
 
           {/* Markdown Formatting Toolbar */}
-          <div className="flex items-center flex-wrap gap-1 p-1.5 bg-gray-100/80 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700/60 text-gray-600 dark:text-gray-300">
+          <div className="flex items-center flex-wrap gap-1 p-1.5 bg-white/70 dark:bg-gray-800/60 rounded-xl border border-black/10 dark:border-gray-700/60 text-gray-600 dark:text-gray-300">
             <button
               type="button"
               onClick={() => insertFormatting('**', '**')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Bold (**text**)"
             >
               <Bold className="w-4 h-4" />
@@ -296,7 +380,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('*', '*')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Italic (*text*)"
             >
               <Italic className="w-4 h-4" />
@@ -304,7 +388,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('### ')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Heading (### Header)"
             >
               <Heading className="w-4 h-4" />
@@ -313,7 +397,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('- ')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Bullet List (- item)"
             >
               <List className="w-4 h-4" />
@@ -321,7 +405,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('1. ')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Numbered List (1. item)"
             >
               <ListOrdered className="w-4 h-4" />
@@ -329,7 +413,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('- [ ] ')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Checklist (- [ ] task)"
             >
               <CheckSquare className="w-4 h-4" />
@@ -338,7 +422,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('`', '`')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Inline Code (`code`)"
             >
               <Code className="w-4 h-4" />
@@ -346,7 +430,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => insertFormatting('> ')}
-              className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               title="Blockquote (> quote)"
             >
               <Quote className="w-4 h-4" />
@@ -359,14 +443,14 @@ export default function NoteEditorModal() {
               ref={textareaRef}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Write your note in markdown or plain text... Tips: use # for headings, - for bullet points, > for quotes."
+              placeholder="Write your note in markdown or plain text... Or click 'Dictate' to speak!"
               className="w-full h-72 sm:h-80 bg-transparent text-sm leading-relaxed text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none resize-none font-mono"
             />
           </div>
         </div>
 
         {/* Footer Metrics & Actions */}
-        <div className="px-5 py-3.5 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-5 py-3.5 bg-black/5 dark:bg-black/20 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-4 text-gray-400">
             <span>{wordCount} words</span>
             <span>{charCount} characters</span>
@@ -382,7 +466,7 @@ export default function NoteEditorModal() {
             <button
               type="button"
               onClick={() => setEditingNote(null)}
-              className="px-4 py-2 rounded-xl text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
             >
               Cancel
             </button>

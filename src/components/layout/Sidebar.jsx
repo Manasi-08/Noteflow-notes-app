@@ -8,9 +8,9 @@ import {
   FolderTree, 
   Settings, 
   Plus, 
-  Sparkles,
+  Sparkles, 
   Zap,
-  Tag
+  GraduationCap
 } from 'lucide-react';
 import { useNotes } from '../../context/NotesContext';
 
@@ -23,6 +23,7 @@ export default function Sidebar({ onCloseMobile }) {
     { name: 'Pinned', path: '/pinned', icon: Pin, badge: stats.pinned },
     { name: 'Favorites', path: '/favorites', icon: Star, badge: stats.favorites },
     { name: 'Categories', path: '/categories', icon: FolderTree, badge: stats.categoriesCount },
+    { name: 'Interview Guide', path: '/interview-guide', icon: GraduationCap, highlight: true },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
 
@@ -77,18 +78,25 @@ export default function Sidebar({ onCloseMobile }) {
               className={({ isActive }) =>
                 `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-600/15 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20 shadow-sm'
+                    ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-600/15 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-500/20 shadow-sm font-semibold'
+                    : item.highlight
+                    ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/20 hover:bg-indigo-100/60'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800/60'
                 }`
               }
             >
               <div className="flex items-center gap-3">
-                <Icon className="w-4 h-4 shrink-0" />
+                <Icon className={`w-4 h-4 shrink-0 ${item.highlight ? 'text-indigo-500' : ''}`} />
                 <span>{item.name}</span>
               </div>
               {item.badge !== undefined && (
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
                   {item.badge}
+                </span>
+              )}
+              {item.highlight && (
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500 text-white">
+                  Prep
                 </span>
               )}
             </NavLink>
